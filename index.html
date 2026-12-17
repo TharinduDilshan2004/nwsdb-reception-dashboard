@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NWSDB - Sabaragamuwa Regional Support Center | Reception Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-color: #2d3748;
+            --header-bg: linear-gradient(135deg, #022b50, #0f4c81, #1e3a8a);
+            --header-text: #ffffff;
+            --border-color: #e2e8f0;
+            --table-hover: #f7fafc;
+            --table-header: #edf2f7;
+            --input-border: #0f4c81;
+            --tab-active: #0f4c81;
+            --search-bg: #fffde7;
+            --search-border: #0f4c81;
+            --footer-text: #718096;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a202c;
+            --card-bg: #2d3748;
+            --text-color: #f7fafc;
+            --header-bg: linear-gradient(135deg, #091a2b, #0d253f, #010a14);
+            --header-text: #ffffff;
+            --border-color: #4a5568;
+            --table-hover: #374151;
+            --table-header: #1f2937;
+            --input-border: #63b3ed;
+            --tab-active: #63b3ed;
+            --search-bg: #2d3748;
+            --search-border: #63b3ed;
+            --footer-text: #a0aec0;
+        }
+
+        * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; margin: 0; padding: 0; transition: background-color 0.2s, color 0.2s; }
+        body { background-color: var(--bg-color); color: var(--text-color); padding: 20px; }
+        
+        .header { 
+            background: var(--header-bg); 
+            color: var(--header-text); 
+            padding: 24px 30px; 
+            border-radius: 16px; 
+            margin-bottom: 22px; 
+            box-shadow: 0 10px 25px rgba(2, 43, 80, 0.2); 
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex-wrap: wrap;
+        }
+
+        .header-main-content { display: flex; align-items: center; gap: 22px; z-index: 1; }
+        .header-logo { width: 90px; height: 90px; object-fit: contain; background: #ffffff; padding: 6px; border-radius: 18px; box-shadow: 0 6px 16px rgba(0,0,0,0.25); border: 2px solid rgba(255, 255, 255, 0.8); flex-shrink: 0; }
+        .header h1 { font-family: 'Poppins', sans-serif; font-size: 1.65rem; font-weight: 800; letter-spacing: 0.6px; margin-bottom: 3px; text-shadow: 0 2px 4px rgba(0,0,0,0.25); line-height: 1.2; }
+        .header h2 { font-family: 'Poppins', sans-serif; font-size: 1.15rem; font-weight: 600; margin-bottom: 5px; color: #ffd166; letter-spacing: 0.4px; }
+        .header p { font-size: 0.9rem; opacity: 0.9; font-weight: 400; background: rgba(255, 255, 255, 0.15); padding: 3px 12px; border-radius: 20px; display: inline-block; backdrop-filter: blur(4px); }
+
+        .theme-btn { padding: 10px 18px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.4); color: white; border-radius: 25px; cursor: pointer; font-size: 0.88rem; font-weight: 600; backdrop-filter: blur(6px); z-index: 1; white-space: nowrap; }
+        .theme-btn:hover { background: rgba(255,255,255,0.3); }
+
+        .emergency-bar { display: flex; gap: 12px; justify-content: center; margin-bottom: 22px; flex-wrap: wrap; }
+        .emerg-badge { background: #e53e3e; color: white; padding: 7px 15px; border-radius: 25px; font-size: 0.85rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 5px rgba(229,62,62,0.3); }
+        .emerg-badge:hover { opacity: 0.9; }
+
+        .tabs-container { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid var(--border-color); padding-bottom: 5px; flex-wrap: wrap; }
+        .tab-btn { flex: 1; min-width: 180px; padding: 14px 20px; border: none; background: var(--card-bg); color: var(--text-color); font-family: 'Poppins', sans-serif; font-size: 1rem; font-weight: 600; cursor: pointer; border-radius: 10px 10px 0 0; opacity: 0.7; transition: 0.3s; }
+        .tab-btn.active { opacity: 1; color: var(--input-border); border-bottom: 4px solid var(--input-border); }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .card { background: var(--card-bg); padding: 22px; border-radius: 0 0 12px 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        
+        .search-wrapper { position: relative; width: 100%; margin-bottom: 20px; }
+        .search-box { width: 100%; padding: 15px 45px 15px 20px; border: 3px solid var(--search-border); background: var(--search-bg); color: var(--text-color); border-radius: 12px; font-size: 1.05rem; font-weight: 600; outline: none; }
+        .clear-btn { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: #e53e3e; border: none; color: white; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; display: none; align-items: center; justify-content: center; }
+
+        .table-container { max-height: 480px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 0.92rem; }
+        th { font-family: 'Poppins', sans-serif; font-weight: 600; background-color: var(--table-header); color: var(--input-border); position: sticky; top: 0; z-index: 1; }
+        tr:hover { background-color: var(--table-hover); }
+
+        .phone-badge, .ext-badge, .private-badge { padding: 6px 14px; border-radius: 6px; font-weight: 600; font-size: 0.88rem; cursor: pointer; display: inline-block; }
+        .phone-badge { background-color: #38a169; color: white; }
+        .ext-badge { background-color: #e53e3e; color: white; }
+        .private-badge { background-color: #805ad5; color: white; }
+
+        .action-btns { display: flex; gap: 8px; align-items: center; }
+        .edit-btn { color: #3182ce; cursor: pointer; font-size: 1rem; border: none; background: none; }
+        .del-btn { color: #e53e3e; cursor: pointer; font-size: 1rem; border: none; background: none; }
+
+        .add-form-container { margin-top: 22px; background: var(--card-bg); padding: 22px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-top: 5px solid #38a169; }
+        .add-form-container h3 { font-family: 'Poppins', sans-serif; color: #38a169; margin-bottom: 16px; font-size: 1.15rem; font-weight: 600; }
+        .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
+        .form-control { flex: 1; min-width: 180px; padding: 10px 14px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); border-radius: 8px; font-size: 0.9rem; outline: none; }
+        .btn { padding: 10px 22px; background: #38a169; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 600; font-family: 'Poppins', sans-serif; }
+        .btn-cancel { background: #718096; display: none; }
+
+        .footer-credit { text-align: center; margin-top: 25px; padding: 10px; font-size: 0.8rem; color: var(--footer-text); font-weight: 500; }
+        .footer-credit span { font-weight: 700; color: var(--input-border); }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-main-content">
+            <img src="logo.png" alt="NWSDB Logo" class="header-logo" onerror="this.style.display='none'">
+            <div class="header-text-container">
+                <h1>NATIONAL WATER SUPPLY & DRAINAGE BOARD</h1>
+                <h2>Regional Support Center (Sabaragamuwa)</h2>
+                <p>Reception Call Handling & All-Island Directory</p>
+            </div>
+        </div>
+        <button id="themeToggleBtn" class="theme-btn" onclick="toggleTheme()">🌙 Dark Mode</button>
+    </div>
+
+    <div class="emergency-bar">
+        <span class="emerg-badge" onclick="copyNum('1939')">💧 Water Board Helpline: 1939</span>
+        <span class="emerg-badge" onclick="copyNum('119')">🚨 Police: 119</span>
+        <span class="emerg-badge" onclick="copyNum('110')">🚒 Fire Service: 110</span>
+        <span class="emerg-badge" onclick="copyNum('1990')">🚑 Suwa Seriya: 1990</span>
+    </div>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" id="tabExtBtn" onclick="switchTab('external')">🏢 External Offices</button>
+        <button class="tab-btn" id="tabIntBtn" onclick="switchTab('internal')">📞 Internal Extensions</button>
+        <button class="tab-btn" id="tabPrvBtn" onclick="switchTab('private')">🔒 Private Contacts</button>
+    </div>
+
+    <div id="externalTab" class="tab-content active">
+        <div class="card">
+            <div class="search-wrapper">
+                <input type="text" id="searchExternal" class="search-box" placeholder="🔎 QUICK SEARCH: Type Office Name, Region..." onkeyup="filterTable('searchExternal', 'externalTable', 'clearExtBtn')">
+                <button id="clearExtBtn" class="clear-btn" onclick="clearSearch('searchExternal', 'externalTable', 'clearExtBtn')">✖</button>
+            </div>
+            <div class="table-container">
+                <table id="externalTable">
+                    <thead><tr><th>Office / Institution</th><th>Region / Category</th><th>Phone Number</th><th>Action</th></tr></thead>
+                    <tbody id="externalTbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="internalTab" class="tab-content">
+        <div class="card">
+            <div class="search-wrapper">
+                <input type="text" id="searchInternal" class="search-box" placeholder="🔎 QUICK SEARCH: Type Officer Name, Ext..." onkeyup="filterTable('searchInternal', 'internalTable', 'clearIntBtn')">
+                <button id="clearIntBtn" class="clear-btn" onclick="clearSearch('searchInternal', 'internalTable', 'clearIntBtn')">✖</button>
+            </div>
+            <div class="table-container">
+                <table id="internalTable">
+                    <thead><tr><th>Officer Name</th><th>Department / Section</th><th>Ext. Code</th><th>Mobile / Direct No.</th><th>Action</th></tr></thead>
+                    <tbody id="internalTbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="privateTab" class="tab-content">
+        <div class="card">
+            <div class="search-wrapper">
+                <input type="text" id="searchPrivate" class="search-box" placeholder="🔎 QUICK SEARCH: Type Private Contact Name..." onkeyup="filterTable('searchPrivate', 'privateTable', 'clearPrvBtn')">
+                <button id="clearPrvBtn" class="clear-btn" onclick="clearSearch('searchPrivate', 'privateTable', 'clearPrvBtn')">✖</button>
+            </div>
+            <div class="table-container">
+                <table id="privateTable">
+                    <thead><tr><th>Name / Designation</th><th>Category / Note</th><th>Private Number</th><th>Action</th></tr></thead>
+                    <tbody id="privateTbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="add-form-container">
+        <h3 id="formTitle">➕ Add New Contact / Intercom Extension</h3>
+        <div class="form-row">
+            <input type="hidden" id="editId" value="">
+            <select id="contactType" class="form-control" onchange="toggleFormType()">
+                <option value="external">External / Regional NWSDB Office</option>
+                <option value="internal">Internal Extension & Mobile</option>
+                <option value="private">Private Contact</option>
+            </select>
+            <input type="text" id="inputCol1" class="form-control" placeholder="Office / Officer Name">
+            <input type="text" id="inputCol2" class="form-control" placeholder="Region / Section">
+            <input type="text" id="inputCol3" class="form-control" placeholder="Phone Number / Ext Code">
+            <input type="text" id="inputCol4" class="form-control" placeholder="Mobile / Direct Number (Optional)">
+            <button id="saveBtn" class="btn" onclick="saveRecord()">Save Record</button>
+            <button id="cancelBtn" class="btn btn-cancel" onclick="cancelEdit()">Cancel</button>
+        </div>
+    </div>
+
+    <div class="footer-credit">💻 Designed & Developed by <span>Tharindu</span> | NWSDB Reception Dashboard (Demo Mode - LocalStorage)</div>
+
+    <script>
+        const STORAGE_KEY = "nwsdb_reception_contacts_v1";
+
+        const defaultContacts = [
+            { id: 1, type: "external", col1: "NWSDB Head Office", col2: "Ratmalana", col3: "011-2638999", col4: "" },
+            { id: 2, type: "external", col1: "RSC Sabaragamuwa", col2: "Ratnapura", col3: "045-2222345", col4: "" },
+            { id: 3, type: "external", col1: "Kegalle Regional Office", col2: "Sabaragamuwa", col3: "035-2222111", col4: "" },
+            { id: 4, type: "internal", col1: "Deputy General Manager", col2: "Administration", col3: "201", col4: "071-1234567" },
+            { id: 5, type: "internal", col1: "HR Manager", col2: "Human Resources", col3: "205", col4: "071-2345678" },
+            { id: 6, type: "internal", col1: "IT Support Desk", col2: "Information Technology", col3: "220", col4: "077-3456789" },
+            { id: 7, type: "private", col1: "Emergency Electrician", col2: "Maintenance Contractor", col3: "077-9876543", col4: "" },
+            { id: 8, type: "private", col1: "Office Transport Service", col2: "Vendor", col3: "071-5556667", col4: "" }
+        ];
+
+        let allContacts = [];
+
+        window.onload = function() {
+            loadLocalData();
+            toggleFormType();
+            const savedTheme = localStorage.getItem("nwsdb_theme");
+            if (savedTheme === "dark") {
+                document.body.setAttribute("data-theme", "dark");
+                document.getElementById("themeToggleBtn").innerHTML = "☀️ Light Mode";
+            }
+        };
+
+        function loadLocalData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                allContacts = JSON.parse(saved);
+            } else {
+                allContacts = defaultContacts;
+                saveToStorage();
+            }
+            renderTables();
+        }
+
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(allContacts));
+        }
+
+        function renderTables() {
+            let extData = allContacts.filter(d => d.type === 'external');
+            let intData = allContacts.filter(d => d.type === 'internal');
+            let prvData = allContacts.filter(d => d.type === 'private');
+
+            document.getElementById("externalTbody").innerHTML = extData.map(d => `
+                <tr>
+                    <td>${escapeHtml(d.col1)}</td>
+                    <td>${escapeHtml(d.col2)}</td>
+                    <td><span class="phone-badge" onclick="copyNum('${escapeHtml(d.col3)}')">${escapeHtml(d.col3)}</span></td>
+                    <td><div class="action-btns">
+                        <button class="edit-btn" onclick="editRecord(${d.id})" title="Edit">✏️</button>
+                        <button class="del-btn" onclick="deleteRecord(${d.id})" title="Delete">🗑️</button>
+                    </div></td>
+                </tr>`).join("");
+
+            document.getElementById("internalTbody").innerHTML = intData.map(d => `
+                <tr>
+                    <td>${escapeHtml(d.col1)}</td>
+                    <td>${escapeHtml(d.col2)}</td>
+                    <td><span class="ext-badge" onclick="copyNum('${escapeHtml(d.col3)}')">📞 ${escapeHtml(d.col3)}</span></td>
+                    <td>${d.col4 ? `<span class="private-badge" onclick="copyNum('${escapeHtml(d.col4)}')">📱 ${escapeHtml(d.col4)}</span>` : '- N/A -'}</td>
+                    <td><div class="action-btns">
+                        <button class="edit-btn" onclick="editRecord(${d.id})" title="Edit">✏️</button>
+                        <button class="del-btn" onclick="deleteRecord(${d.id})" title="Delete">🗑️</button>
+                    </div></td>
+                </tr>`).join("");
+
+            document.getElementById("privateTbody").innerHTML = prvData.map(d => `
+                <tr>
+                    <td>${escapeHtml(d.col1)}</td>
+                    <td>${escapeHtml(d.col2)}</td>
+                    <td><span class="private-badge" onclick="copyNum('${escapeHtml(d.col3)}')">📱 ${escapeHtml(d.col3)}</span></td>
+                    <td><div class="action-btns">
+                        <button class="edit-btn" onclick="editRecord(${d.id})" title="Edit">✏️</button>
+                        <button class="del-btn" onclick="deleteRecord(${d.id})" title="Delete">🗑️</button>
+                    </div></td>
+                </tr>`).join("");
+
+            // Re-apply active search filters
+            filterTable('searchExternal', 'externalTable', 'clearExtBtn');
+            filterTable('searchInternal', 'internalTable', 'clearIntBtn');
+            filterTable('searchPrivate', 'privateTable', 'clearPrvBtn');
+        }
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return String(text).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+
+        function saveRecord() {
+            let id = document.getElementById("editId").value;
+            let type = document.getElementById("contactType").value;
+            let col1 = document.getElementById("inputCol1").value.trim();
+            let col2 = document.getElementById("inputCol2").value.trim();
+            let col3 = document.getElementById("inputCol3").value.trim();
+            let col4 = document.getElementById("inputCol4").value.trim();
+
+            if (!col1 || !col3) { alert("Please fill in required fields!"); return; }
+
+            if (id) {
+                const index = allContacts.findIndex(d => d.id == id);
+                if (index !== -1) {
+                    allContacts[index] = { id: Number(id), type, col1, col2, col3, col4 };
+                }
+            } else {
+                allContacts.push({ id: Date.now(), type, col1, col2, col3, col4 });
+            }
+
+            saveToStorage();
+            cancelEdit();
+            renderTables();
+        }
+
+        function editRecord(id) {
+            let item = allContacts.find(d => d.id == id);
+            if (!item) return;
+
+            document.getElementById("editId").value = item.id;
+            document.getElementById("contactType").value = item.type;
+            document.getElementById("inputCol1").value = item.col1;
+            document.getElementById("inputCol2").value = item.col2;
+            document.getElementById("inputCol3").value = item.col3;
+            document.getElementById("inputCol4").value = item.col4 || "";
+
+            document.getElementById("formTitle").innerText = "✏️ Edit Record";
+            document.getElementById("saveBtn").innerText = "Update Record";
+            document.getElementById("cancelBtn").style.display = "inline-block";
+            toggleFormType();
+            document.querySelector(".add-form-container").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function deleteRecord(id) {
+            if (confirm("Are you sure you want to delete this record?")) {
+                allContacts = allContacts.filter(d => d.id != id);
+                saveToStorage();
+                renderTables();
+            }
+        }
+
+        function cancelEdit() {
+            document.getElementById("editId").value = "";
+            document.getElementById("inputCol1").value = "";
+            document.getElementById("inputCol2").value = "";
+            document.getElementById("inputCol3").value = "";
+            document.getElementById("inputCol4").value = "";
+            document.getElementById("formTitle").innerText = "➕ Add New Contact / Intercom Extension";
+            document.getElementById("saveBtn").innerText = "Save Record";
+            document.getElementById("cancelBtn").style.display = "none";
+        }
+
+        function switchTab(tabType) {
+            document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+            document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+            document.getElementById(tabType + "Tab").classList.add("active");
+            document.getElementById("tab" + tabType.charAt(0).toUpperCase() + tabType.slice(1,3) + "Btn").classList.add("active");
+            document.getElementById("contactType").value = tabType;
+            toggleFormType();
+        }
+
+        function toggleFormType() {
+            let type = document.getElementById("contactType").value;
+            document.getElementById("inputCol4").style.display = (type === "internal") ? "block" : "none";
+        }
+
+        function filterTable(inputId, tableId, clearBtnId) {
+            let input = document.getElementById(inputId).value.toLowerCase();
+            document.getElementById(clearBtnId).style.display = input.length > 0 ? "flex" : "none";
+            let rows = document.getElementById(tableId).getElementsByTagName("tr");
+            
+            for (let i = 1; i < rows.length; i++) {
+                if (input === "") {
+                    rows[i].style.display = "";
+                } else {
+                    rows[i].style.display = rows[i].textContent.toLowerCase().includes(input) ? "" : "none";
+                }
+            }
+        }
+
+        function clearSearch(inputId, tableId, clearBtnId) {
+            document.getElementById(inputId).value = "";
+            document.getElementById(clearBtnId).style.display = "none";
+            let rows = document.getElementById(tableId).getElementsByTagName("tr");
+            for (let i = 1; i < rows.length; i++) {
+                rows[i].style.display = "";
+            }
+        }
+
+        function toggleTheme() {
+            let btn = document.getElementById("themeToggleBtn");
+            if (document.body.getAttribute("data-theme") === "dark") {
+                document.body.removeAttribute("data-theme");
+                btn.innerHTML = "🌙 Dark Mode";
+                localStorage.setItem("nwsdb_theme", "light");
+            } else {
+                document.body.setAttribute("data-theme", "dark");
+                btn.innerHTML = "☀️ Light Mode";
+                localStorage.setItem("nwsdb_theme", "dark");
+            }
+        }
+
+        function copyNum(num) {
+            navigator.clipboard.writeText(num);
+            alert("Copied Phone Number: " + num);
+        }
+    </script>
+</body>
+</html>
